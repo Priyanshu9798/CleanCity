@@ -359,6 +359,12 @@ Completion uses multipart `POST /api/worker/tasks/{id}/collection`: JSON `detail
 
 **Pending:** The host itself still has Java 17, but container validation on Java 21 passed. No GitHub repository URL, custom domain or cloud provider project details have been supplied. Supabase/Aiven/Redis Cloud connectivity and realtime are not yet implemented or verified. Do not deploy until cloud wiring, realtime implementation and production acceptance gates in `DEPLOYMENT-RUNBOOK.md` are complete.
 
+## TiDB Cloud Starter selected for the free demo
+
+**Decision:** Use TiDB Cloud Starter as the MySQL-compatible free-demo database instead of provisioning Aiven MySQL. Keep Aiven Kafka deferred until the realtime event flow is implemented. The runbook now documents Starter's free-tier constraints, TLS connection handling, public-endpoint firewall caution and the dashboard-provided JDBC credentials. The backend HikariCP pool defaults to a five-minute maximum connection lifetime to stay below TiDB's documented connection lifetime.
+
+**Caveat:** TiDB compatibility is not identical to MySQL. The existing Flyway migrations have only been validated against local MySQL; run them against a real TiDB Starter instance and verify application startup before deployment. Cloud credentials and services have not been provisioned.
+
 ## Ongoing change-log format
 
 For each new implementation batch, append a dated heading and list:
