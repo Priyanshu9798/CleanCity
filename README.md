@@ -22,6 +22,9 @@ and Vite frontend and a Java 21 / Spring Boot backend.
 3. Use synthetic data only. Do not commit `.env` files or put credentials in
    `VITE_*` variables.
 
+GitHub Actions runs backend tests on Java 21 plus frontend tests and a production
+build for pushes and pull requests targeting `main`.
+
 ## Status
 
 The application is not production-ready. Some workflows remain demo-only,
