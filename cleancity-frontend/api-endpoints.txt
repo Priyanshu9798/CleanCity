@@ -1,0 +1,86 @@
+Auth (public)
+Method        Endpoint                  Kaam
+POST        /auth/register        Citizen register
+POST        /auth/register-worker        Worker self-register (admin verify baad me)
+POST        /auth/register-operator        Center operator + center details
+GET        /auth/verify-email?token=        Email verify
+POST        /auth/resend-verification
+POST        /auth/login        access + refresh token
+POST        /auth/refresh
+POST        /auth/logout        Refresh token revoke
+POST        /auth/forgot-password        Link/OTP bhejo
+POST        /auth/reset-password
+
+Public (bina login)
+Method        Endpoint
+GET        /public/municipalities, /public/municipalities/{id}/wards
+GET        /public/waste-categories, /public/guide?search=
+GET        /public/centers?material=&lat=&lng=&radiusKm=&openNow=
+GET        /public/centers/{id}
+GET        /public/stats (landing page counters)
+Citizen
+Method        Endpoint        Kaam
+GET/PUT        /users/me        Profile
+POST        /users/me/change-password
+POST        /users/me/delete-request        DPDP
+GET/POST/PUT/DELETE        /addresses
+GET        /slots/availability?wardId=&date=        Slots left
+POST        /pickup-requests        Create
+GET        /pickup-requests?status=&page=        My list
+GET        /pickup-requests/{id}        Detail
+PATCH        /pickup-requests/{id}/cancel
+PATCH        /pickup-requests/{id}/reschedule        1 baar
+POST        /pickup-requests/{id}/rating
+POST        /media/upload        Photo upload (returns url)
+POST        /complaints
+GET        /complaints/nearby?lat=&lng=&category=        Duplicate check (50m)
+POST        /complaints/{id}/upvote
+GET        /complaints/mine, /complaints/{id}
+POST        /complaints/{id}/reopen, /remind, /rating
+GET        /schedule/calendar?month=        Calendar data
+GET        /rewards/me, /rewards/history, /rewards/leaderboard?scope=
+GET        /rewards/vouchers ; POST /rewards/redeem
+GET        /notifications, PATCH /notifications/{id}/read, /read-all
+GET        /dashboard/citizen        Dashboard ka combined data
+POST        /centers/{id}/reviews
+WS        /ws -> /topic/request/{id}        Live tracking
+Worker
+Method        Endpoint
+GET        /worker/tasks?date=
+POST        /worker/shift/start, /worker/shift/end
+POST        /worker/location
+PATCH        /worker/tasks/{id}/on-the-way, /arrived
+POST        /worker/tasks/{id}/collect (items, weights, after photo, OTP)
+POST        /worker/tasks/{id}/fail
+POST        /worker/tasks/{id}/reorder
+GET        /worker/complaints ; POST /worker/complaints/{id}/start, /resolve, /escalate, /comment
+POST        /worker/leave, GET /worker/leave
+POST        /worker/emergency-unavailable
+GET        /worker/performance?range=
+Admin (Ward Officer + City Admin, ward filter backend me)
+Area        Endpoints
+Overview        GET /admin/dashboard/overview, /admin/dashboard/attention
+Approvals        GET /admin/approvals, POST /admin/approvals/{id}/approve|reject|info
+Requests        GET /admin/requests, GET /{id}, PATCH /{id}/assign|slot|cancel|urgent|fail, POST /auto-assign
+Complaints        GET /admin/complaints, GET /{id}, PATCH /{id}/assign|severity|resolve|reject, POST /merge|escalate|comment
+Workers        CRUD /admin/workers, POST /{id}/verify|deactivate|reset-password|absent, GET /{id}/performance
+Leave        GET /admin/leaves, PATCH /admin/leaves/{id}/approve|reject
+Reassign        GET /admin/reassignments/propose?workerId=, POST /{id}/confirm
+Vehicles        CRUD /admin/vehicles, PATCH /{id}/maintenance
+Schedule        GET/PUT /admin/schedules/{wardId}, GET/PUT /admin/slot-capacity, CRUD /admin/time-slots
+Assignments        GET /admin/assignments?date=&ward=, POST /generate, PATCH /{id}/move-stop, POST /{id}/publish
+Holidays        CRUD /admin/holidays, GET /admin/holidays/{id}/impact
+Centers        GET /admin/centers, POST /{id}/verify|reject|suspend, PATCH /admin/reviews/{id}/hide
+Rewards        GET/PUT /admin/rewards/rules|tiers, CRUD /admin/vouchers, GET /admin/redemptions, GET/PATCH /admin/fraud-flags
+Citizens        GET /admin/citizens, GET /{id}, PATCH /{id}/status|points, GET /{id}/phone (audit hota hai)
+Analytics        GET /admin/analytics/waste|complaints|workers|rewards?ward=&from=&to=&group=
+Map        GET /admin/map/trucks|complaints|pending|heatmap ; WS /topic/trucks/{wardId}
+Announcements        CRUD /admin/announcements, POST /{id}/send
+Audit        GET /admin/audit-logs
+Settings        GET/PUT /admin/settings/{group}, CRUD /admin/waste-categories, /admin/complaint-categories
+Wards        CRUD /admin/wards, CRUD /admin/admin-users
+Operator & Super Admin
+Role        Endpoints
+Operator        GET/PUT /operator/center, PUT /operator/center/timings|materials, GET/POST /operator/materials-log, GET /operator/reviews, POST /operator/reviews/{id}/reply|report
+Super Admin        CRUD /super/municipalities, CRUD /super/admins, POST /super/admins/{id}/impersonate, GET/PUT /super/global-settings, GET/PUT /super/feature-flags, GET /super/stats, GET
+/super/health 

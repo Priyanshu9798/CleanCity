@@ -1,0 +1,13 @@
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+**/target/
+**/dist/
+**/build/
+**/.vite/
+.vscode/
+.github/modernize/
+.DS_Store
+Thumbs.db
+*.log

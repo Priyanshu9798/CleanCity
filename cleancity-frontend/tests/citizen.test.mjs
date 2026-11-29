@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {reschedule,rate,complaintAction,upvote} from '../src/features/citizen/workflows.mjs';
+const u={role:'CITIZEN',email:'a',municipalityId:1};
+test('reschedule excludes own booking from capacity and duplicate checks',()=>{const db={requests:[{id:1,owner:'a',address:'Home',date:'2030-01-01',slot:'Morning',status:'PENDING'}],workers:[{status:'Active'}],rules:{capacity:1}};reschedule(db,1,u,'2030-01-01','Morning',new Date('2029-01-01'));assert.throws(()=>reschedule(db,1,{...u,email:'b'},'2030-01-02','Morning'));});
+test('rating only once on completed owned record',()=>{const db={requests:[{id:1,owner:'a',status:'COLLECTED'}]};rate(db,'requests',1,u,5,'good');assert.throws(()=>rate(db,'requests',1,u,4,''));});
+test('reminder cooldown and reopen',()=>{const db={complaints:[{id:1,owner:'a',status:'OPEN'}]};complaintAction(db,1,u,'remind',100000000);assert.throws(()=>complaintAction(db,1,u,'remind',100000001));db.complaints[0].status='RESOLVED';complaintAction(db,1,u,'reopen');assert.equal(db.complaints[0].status,'OPEN');});
+test('upvote rejects duplicates and cross city',()=>{const db={complaints:[{id:1,owner:'b',status:'OPEN'}]};upvote(db,1,u);assert.throws(()=>upvote(db,1,u));assert.throws(()=>upvote(db,1,{...u,municipalityId:2}));});

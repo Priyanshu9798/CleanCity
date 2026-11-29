@@ -1,0 +1,64 @@
+cleancity-frontend/
+├── index.html
+├── vite.config.js
+├── tailwind.config.js
+├── .env.development            VITE_API_URL=http://localhost:8080/api
+└── src/
+├── main.jsx
+├── App.jsx
+├── routes/
+│   ├── index.jsx            saare routes
+│   ├── ProtectedRoute.jsx   login + role check
+│   └── roleHome.js          role -> default page
+├── api/
+│   ├── axiosClient.js       baseURL, token attach, 401 par refresh
+│   ├── authApi.js
+│   ├── pickupApi.js
+│   ├── complaintApi.js
+│   ├── workerApi.js
+│   ├── adminApi.js
+│   ├── centerApi.js
+│   └── rewardApi.js
+├── store/                   Zustand (sirf client state)
+│   ├── authStore.js         user, tokens
+│   ├── wizardStore.js       request wizard draft
+│   └── uiStore.js           sidebar, toasts
+├── hooks/                   TanStack Query hooks
+│   ├── usePickups.js
+│   ├── useComplaints.js
+│   ├── useWebSocket.js      STOMP live tracking
+│   ├── useGeolocation.js    worker location push
+│   └── useDebounce.js
+├── components/
+│   ├── ui/                  Button, Input, Modal, Badge, Card, Table, Tabs,
+│   │                        Drawer, Toast, Skeleton, EmptyState, Pagination
+│   ├── layout/              PublicLayout, CitizenLayout, WorkerLayout (bottom nav),
+│   │                        AdminLayout (sidebar), Navbar, Sidebar
+│   ├── map/                 MapView, LocationPicker, RouteMap, HeatLayer
+│   ├── charts/              LineChartCard, DonutCard, BarCard
+│   ├── common/              StatusBadge, SlaBadge, PhotoUploader, StatusTimeline,
+│   │                        KpiCard, FilterBar, ConfirmDialog
+│   └── forms/               FormInput, FormSelect (React Hook Form wrappers)
+├── features/                (page level, role ke hisaab se)
+│   ├── public/              Landing, Guide, CentersMap
+│   ├── auth/                Login, Register, Forgot, Reset, VerifyEmail
+│   ├── citizen/
+│   │   ├── Dashboard.jsx
+│   │   ├── request/         Wizard.jsx, StepAddress, StepWaste, StepSchedule, StepReview
+│   │   ├── MyRequests.jsx, RequestDetail.jsx
+│   │   ├── complaints/      ComplaintForm, MyComplaints, ComplaintDetail
+│   │   ├── Schedule.jsx, Rewards.jsx, Notifications.jsx, Profile.jsx
+│   ├── worker/              Today, RouteMap, TaskDetail, CollectionFlow,
+│   │                        Complaints, ShiftVehicle, History, Profile
+│   ├── admin/
+│   │   ├── Overview.jsx, Approvals.jsx
+│   │   ├── requests/        List, Detail
+│   │   ├── complaints/      List, Detail
+│   │   ├── workers/         List, Detail, Reassignment
+│   │   ├── Vehicles.jsx, Schedule.jsx, Assignments.jsx, Holidays.jsx
+│   │   ├── Centers.jsx, Rewards.jsx, Citizens.jsx
+│   │   ├── Analytics.jsx, LiveMap.jsx, Announcements.jsx
+│   │   ├── AuditLogs.jsx, Settings.jsx, Wards.jsx
+│   ├── operator/            MyCenter, Materials, Reviews
+│   └── superadmin/          Municipalities, Admins, GlobalSettings, Stats, Health
+└── utils/                   formatDate, constants (STATUS, ROLES), validators, geo

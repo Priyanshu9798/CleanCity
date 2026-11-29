@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {initRewards,balance,earn,redeem,review,demo} from '../src/features/rewards/ledger.mjs';
+test('owner isolation and redemption stock',()=>{const d={points:240};initRewards(d,100);assert.equal(balance(d,'other',100),0);redeem(d,demo,'eco1',101);assert.equal(balance(d,demo,101),140);assert.equal(d.vouchers[0].stock,19);assert.throws(()=>redeem(d,'other','eco1',101));});
+test('daily cap and reversal',()=>{const d={points:0};earn(d,'a','p1',10,100);earn(d,'a','p2',10,101);assert.equal(balance(d,'a',102),10);review(d,d.flags[0].id,true,102);assert.equal(balance(d,'a',102),0);});
+test('spent points are not expired twice',()=>{const d={points:240};initRewards(d,100);redeem(d,demo,'eco1',101);assert.equal(balance(d,demo,100+365*86400000),0);});

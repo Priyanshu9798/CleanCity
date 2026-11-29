@@ -1,0 +1,7 @@
+/** Approximate distance in metres; used only for demo planning, not road ETA. */
+export function distance(a,b){const rad=Math.PI/180;const h=Math.sin((b[0]-a[0])*rad/2)**2+Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin((b[1]-a[1])*rad/2)**2;return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));}
+/** Greedy nearest-neighbour ordering; does not mutate the original stops. */
+export function optimize(origin,stops){const remaining=[...stops],ordered=[];let current=origin;while(remaining.length){remaining.sort((a,b)=>distance(current,a.point)-distance(current,b.point));const next=remaining.shift();ordered.push(next);current=next.point;}return ordered;}
+/** Aggregate complaints into approximate geographic grid cells for a density overlay. */
+export function hotspots(records){const cells=new Map();for(const r of records){if(r.lat==null||r.lng==null||r.lat===''||r.lng==='')continue;const a=Number(r.lat),b=Number(r.lng);if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>90||Math.abs(b)>180)continue;const key=`${Math.floor(a*500)}:${Math.floor(b*500)}`;const c=cells.get(key)||{count:0,lat:0,lng:0};c.count++;c.lat+=a;c.lng+=b;cells.set(key,c);}return [...cells.values()].map(c=>({count:c.count,point:[c.lat/c.count,c.lng/c.count]}));}
+export function nearest(point,vehicles){return [...vehicles].filter(v=>v.status==='Available').sort((a,b)=>distance(point,a.point)-distance(point,b.point))[0]||null;}

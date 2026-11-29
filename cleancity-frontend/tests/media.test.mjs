@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateImage} from '../src/components/media/storage.mjs';
+test('accepts supported raster images',()=>assert.doesNotThrow(()=>validateImage({type:'image/jpeg',size:1024})));test('rejects unsupported and oversized evidence',()=>{assert.throws(()=>validateImage({type:'image/svg+xml',size:100}));assert.throws(()=>validateImage({type:'image/png',size:11*1024*1024}));assert.throws(()=>validateImage({type:'image/webp',size:0}));});

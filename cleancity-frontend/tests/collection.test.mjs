@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {allocateVehicle,configureSlots,wardSlots} from '../src/features/operations/collection.mjs';
+const admin={role:'CITY_ADMIN',municipalityId:1};
+test('ward slot settings stay city scoped',()=>{const d={};configureSlots(d,admin,48,['Morning']);assert.deepEqual(wardSlots(d,{ward:48}),['Morning']);assert.equal(wardSlots(d,{ward:48,municipalityId:2}).length,3);assert.throws(()=>configureSlots(d,{role:'WARD_OFFICER',ward:48},52,['Morning']));});
+test('vehicle allocation rejects maintenance and cross ward',()=>{const d={vehicles:[{id:1,ward:48,status:'Active'}],workers:[{email:'a',ward:48,status:'Active'},{email:'b',ward:52,status:'Active'}]};assert.throws(()=>allocateVehicle(d,admin,1,'b'));allocateVehicle(d,admin,1,'a');assert.equal(d.vehicles[0].worker,'a');d.vehicles[0].status='Maintenance';assert.throws(()=>allocateVehicle(d,admin,1,'a'));});
