@@ -4,8 +4,7 @@ VALUES
     (52, 1, '52', 'Ward 52 (Demo)'),
     (1048, 2, '48', 'Ward 48 (Demo)'),
     (1052, 2, '52', 'Ward 52 (Demo)')
-AS new
 ON DUPLICATE KEY UPDATE
-    municipality_id = new.municipality_id,
-    code = new.code,
-    name = new.name;
+    municipality_id = VALUES(municipality_id),
+    code = VALUES(code),
+    name = VALUES(name);

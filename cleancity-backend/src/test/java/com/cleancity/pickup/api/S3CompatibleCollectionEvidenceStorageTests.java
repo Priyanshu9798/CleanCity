@@ -12,38 +12,42 @@ import org.springframework.mock.web.MockMultipartFile;
 
 import com.cleancity.pickup.model.CollectionEvidenceType;
 
-import io.minio.BucketExistsArgs;
-import io.minio.MinioClient;
-import io.minio.MakeBucketArgs;
-import io.minio.PutObjectArgs;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
+import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 class S3CompatibleCollectionEvidenceStorageTests {
 
-	private final MinioClient minioClient = mock();
+	private final S3Client s3Client = mock();
 
 	@Test
 	void productionStorageFailsClearlyInsteadOfCreatingAnUnprovisionedBucket() throws Exception {
-		when(minioClient.bucketExists(any(BucketExistsArgs.class))).thenReturn(false);
+		when(s3Client.headBucket(any(HeadBucketRequest.class)))
+				.thenThrow(S3Exception.builder().statusCode(404).build());
 		S3CompatibleCollectionEvidenceStorage storage =
-				new S3CompatibleCollectionEvidenceStorage(minioClient, "private-evidence", false);
+				new S3CompatibleCollectionEvidenceStorage(s3Client, "private-evidence", false);
 		ValidatedCollectionPhoto photo = photo();
 
 		assertThrows(EvidenceStorageException.class, () -> storage.store("evidence/one.jpg", photo));
 
-		verify(minioClient, never()).makeBucket(any(MakeBucketArgs.class));
-		verify(minioClient, never()).putObject(any(PutObjectArgs.class));
+		verify(s3Client, never()).createBucket(any(CreateBucketRequest.class));
+		verify(s3Client, never()).putObject(any(PutObjectRequest.class), any(RequestBody.class));
 	}
 
 	@Test
 	void developmentStorageCreatesMissingLocalBucket() throws Exception {
-		when(minioClient.bucketExists(any(BucketExistsArgs.class))).thenReturn(false);
+		when(s3Client.headBucket(any(HeadBucketRequest.class)))
+				.thenThrow(S3Exception.builder().statusCode(404).build());
 		S3CompatibleCollectionEvidenceStorage storage =
-				new S3CompatibleCollectionEvidenceStorage(minioClient, "local-evidence", true);
+				new S3CompatibleCollectionEvidenceStorage(s3Client, "local-evidence", true);
 
 		storage.store("evidence/one.jpg", photo());
 
-		verify(minioClient).makeBucket(any(MakeBucketArgs.class));
-		verify(minioClient).putObject(any(PutObjectArgs.class));
+		verify(s3Client).createBucket(any(CreateBucketRequest.class));
+		verify(s3Client).putObject(any(PutObjectRequest.class), any(RequestBody.class));
 	}
 
 	private ValidatedCollectionPhoto photo() {
