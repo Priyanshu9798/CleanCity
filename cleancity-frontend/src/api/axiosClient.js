@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const baseURL = (import.meta.env.VITE_API_URL || (import.meta.env.PROD
-  ? 'https://cleancity-5tcl.onrender.com/api'
+  ? '/api'
   : 'http://localhost:9090/api')).replace(/\/$/, '');
 const csrfClient = axios.create({ baseURL, withCredentials: true });
 const client = axios.create({ baseURL, withCredentials: true });
