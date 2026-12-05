@@ -1,21 +1,22 @@
 import {CitizenActions,CommunityIssues,CenterDirectory,Preferences} from './features/citizen/Workflows.jsx';
 import {scopeFields,municipalRows,cityId} from './features/operations/municipality.mjs';
 import {Resubmit,SystemScreen} from './features/AccountSystem';
-import Profile from './features/profile/Profile';
+const Profile = React.lazy(() => import('./features/profile/Profile'));
 import {addressesFor} from './features/profile/accounts.mjs';
 import {parseRoute,routeHash} from './routes/detail.mjs';
 import {RecordList,RecordDetails} from './components/common/Records';
 import {EvidencePicker,EvidenceGallery} from './components/media/Evidence';
 import {saveImages,removeImage} from './components/media/storage.mjs';
-import Rewards from './features/rewards/Rewards';
+const Rewards = React.lazy(() => import('./features/rewards/Rewards'));
 import {balance} from './features/rewards/ledger.mjs';
-import AuthFlow from './features/authFlow';
+const AuthFlow = React.lazy(() => import('./features/authFlow'));
 /**
  * Application shell: validates backend sessions, routes supported workflows to API screens, and retains local demo flows for unfinished features.
  */
 import { visible } from './features/operations/model.mjs';
 import { ConnectionStatus } from './features/enhancements/Reliability';
-import Workspace, { menus } from './features/operations/Workspace';
+import { menus } from './features/operations/menus.mjs';
+const Workspace = React.lazy(() => import('./features/operations/Workspace'));
 import { Calendar, Charts, Badges, Search, Tour, Accessibility, Skeleton } from './features/enhancements/Tools';
 import { useEffect } from 'react';
 import React, { useState } from 'react';
@@ -25,12 +26,12 @@ import { applicationApi } from './api/staffApi';
 import { read, write } from './api/mock';
 import { pickupApi } from './api/pickupApi';
 import { complaintApi } from './api/complaintApi';
-import MapView from './components/map/MapView';
-import CitizenApiScreen from './features/backend/CitizenApiScreen';
-import CitizenComplaintScreen from './features/backend/CitizenComplaintScreen';
-import StaffApiWorkspace from './features/backend/StaffApiWorkspace';
-import WorkerApplication from './features/backend/WorkerApplication';
-import Approvals from './features/operations/Approvals';
+const MapView = React.lazy(() => import('./components/map/MapView'));
+const CitizenApiScreen = React.lazy(() => import('./features/backend/CitizenApiScreen'));
+const CitizenComplaintScreen = React.lazy(() => import('./features/backend/CitizenComplaintScreen'));
+const StaffApiWorkspace = React.lazy(() => import('./features/backend/StaffApiWorkspace'));
+const WorkerApplication = React.lazy(() => import('./features/backend/WorkerApplication'));
+const Approvals = React.lazy(() => import('./features/operations/Approvals'));
 const apiStaffPages = new Set(['Dashboard', 'Pickup management', 'Assignments', 'Workers', 'Slot capacity', 'Administrators', 'Assigned tasks', 'Collection history']);
 const categories = ['Wet', 'Dry', 'Recyclable', 'Hazardous', 'E-waste', 'Garden', 'Construction', 'Others'];
 const nav = ['Dashboard', 'Request Pickup', 'My Requests', 'Report Complaint', 'My Complaints', 'Schedule', 'Recycling Centers', 'Rewards', 'Waste Guide', 'Notifications', 'Profile', 'Analytics'];
