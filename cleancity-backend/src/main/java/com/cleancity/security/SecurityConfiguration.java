@@ -1,5 +1,6 @@
 package com.cleancity.security;
 
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -123,7 +124,10 @@ public class SecurityConfiguration {
 	CorsConfigurationSource corsConfigurationSource(
 			@Value("${cleancity.frontend-origin:http://localhost:5173}") String frontendOrigin) {
 		CorsConfiguration configuration = new CorsConfiguration();
-		configuration.setAllowedOrigins(List.of(frontendOrigin));
+		configuration.setAllowedOrigins(Arrays.stream(frontendOrigin.split(","))
+				.map(String::trim)
+				.filter(origin -> !origin.isEmpty())
+				.toList());
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		configuration.setAllowedHeaders(List.of(
 				HttpHeaders.ACCEPT,
