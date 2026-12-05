@@ -18,7 +18,6 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
 	@Query("""
 			select token
 			from EmailVerificationToken token
-			join fetch token.user
 			where token.tokenHash = :tokenHash
 			""")
 	Optional<EmailVerificationToken> findByTokenHashForUpdate(@Param("tokenHash") String tokenHash);
