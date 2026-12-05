@@ -2,13 +2,10 @@ package com.cleancity.worker.repository;
 
 import java.util.Optional;
 
-import jakarta.persistence.LockModeType;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -19,22 +16,19 @@ public interface WorkerApplicationRepository extends JpaRepository<WorkerApplica
 
 	Optional<WorkerApplication> findByUser_Id(String userId);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("""
-			select application
-			from WorkerApplication application
-			join fetch application.user
-			where application.user.id = :userId
-			""")
+	// Lock the worker application row without a joined-table FOR UPDATE alias.
+	@Query(value = """
+			select * from worker_applications
+			where user_id = :userId
+			for update
+			""", nativeQuery = true)
 	Optional<WorkerApplication> findForUpdateByUserId(@Param("userId") String userId);
 
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("""
-			select application
-			from WorkerApplication application
-			join fetch application.user
-			where application.id = :id
-			""")
+	@Query(value = """
+			select * from worker_applications
+			where id = :id
+			for update
+			""", nativeQuery = true)
 	Optional<WorkerApplication> findForUpdateById(@Param("id") String id);
 
 	@EntityGraph(attributePaths = "user")
