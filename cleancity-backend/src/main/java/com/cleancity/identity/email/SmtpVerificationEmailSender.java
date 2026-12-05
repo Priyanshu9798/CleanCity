@@ -2,11 +2,15 @@ package com.cleancity.identity.email;
 
 import java.time.Duration;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
 final class SmtpVerificationEmailSender implements VerificationEmailSender {
+
+	private static final Logger log = LoggerFactory.getLogger(SmtpVerificationEmailSender.class);
 
 	private final JavaMailSender mailSender;
 	private final String fromAddress;
@@ -40,6 +44,7 @@ final class SmtpVerificationEmailSender implements VerificationEmailSender {
 		try {
 			mailSender.send(message);
 		} catch (MailException exception) {
+			log.warn("SMTP email delivery failed (exception types: {})", exceptionTypes(exception));
 			throw new EmailDeliveryException("Verification email could not be delivered.", exception);
 		}
 	}
@@ -67,6 +72,7 @@ final class SmtpVerificationEmailSender implements VerificationEmailSender {
 		try {
 			mailSender.send(message);
 		} catch (MailException exception) {
+			log.warn("SMTP email delivery failed (exception types: {})", exceptionTypes(exception));
 			throw new EmailDeliveryException("Password reset email could not be delivered.", exception);
 		}
 	}
@@ -94,6 +100,7 @@ final class SmtpVerificationEmailSender implements VerificationEmailSender {
 		try {
 			mailSender.send(message);
 		} catch (MailException exception) {
+			log.warn("SMTP email delivery failed (exception types: {})", exceptionTypes(exception));
 			throw new EmailDeliveryException("Administrator invitation could not be delivered.", exception);
 		}
 	}
@@ -126,7 +133,22 @@ final class SmtpVerificationEmailSender implements VerificationEmailSender {
 		try {
 			mailSender.send(message);
 		} catch (MailException exception) {
+			log.warn("SMTP email delivery failed (exception types: {})", exceptionTypes(exception));
 			throw new CollectionCodeDeliveryException("Pickup collection code could not be delivered.", exception);
 		}
+	}
+
+	/** Only log exception class names, never SMTP credentials, message, or recipient. */
+	private static String exceptionTypes(Throwable error) {
+		StringBuilder types = new StringBuilder();
+		Throwable current = error;
+		for (int depth = 0; current != null && depth < 6; depth++) {
+			if (types.length() > 0) {
+				types.append(" -> ");
+			}
+			types.append(current.getClass().getSimpleName());
+			current = current.getCause();
+		}
+		return types.toString();
 	}
 }
