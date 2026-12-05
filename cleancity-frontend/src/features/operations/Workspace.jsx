@@ -20,8 +20,8 @@ import { Charts } from '../enhancements/Tools';
 import MapView from '../../components/map/MapView';
 import FleetMap from '../../components/map/FleetMap';
 import DeviceTracking from '../../components/map/DeviceTracking';
-export const menus = { WORKER: ['Assigned tasks', 'My application', 'Daily route', 'Shift & vehicle', 'Worker complaints', 'Leave requests', 'Collection history', 'Worker performance'], CITY_ADMIN: ['Registration approvals', 'Pickup management', 'Assignments', 'Workers', 'Administrators', 'Slot capacity', 'Complaint management', 'Vehicles', 'Leave approvals', 'Operations map', 'Wards', 'Citizens', 'Recycling management', 'Reward rules', 'Announcements', 'Audit logs', 'Municipal settings', 'SLA monitoring', 'Worker reassignment', 'Holidays'], CENTER_OPERATOR: ['My center', 'Accepted materials', 'Materials log', 'Reviews'], SUPER_ADMIN: ['Municipalities', 'Administrators', 'Global settings', 'System health', 'Audit logs'] };
-menus.WARD_OFFICER = menus.CITY_ADMIN.filter(x => !['Wards', 'Municipal settings', 'Reward rules', 'Citizens', 'Holidays'].includes(x));
+import { menus } from './menus.mjs';
+export { menus } from './menus.mjs';
 export default function Workspace({ page, user, data, mutate, go }) {
     const [error, E] = useState('');
     const [selected, S] = useState('');
