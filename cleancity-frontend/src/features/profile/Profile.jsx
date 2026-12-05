@@ -94,22 +94,23 @@ export default function Profile() {
       return;
     }
 
-    async function requestDeletion() {
-      const reason = window.prompt('Optional reason for account deletion');
-      if (reason === null) return;
-      setMessage('');
-      setError('');
-      try {
-        await requestAccountDeletion(reason);
-        setMessage('Account deletion request submitted. A CleanCity administrator will review it.');
-      } catch (requestError) {
-        setError(requestError.message);
-      }
-    }
     try {
       await changePassword({ currentPassword: form.currentPassword, newPassword: form.newPassword });
       formElement.reset();
       setMessage('Password changed. Other active sessions have been signed out.');
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  async function requestDeletion() {
+    const reason = window.prompt('Optional reason for account deletion');
+    if (reason === null) return;
+    setMessage('');
+    setError('');
+    try {
+      await requestAccountDeletion(reason);
+      setMessage('Account deletion request submitted. A CleanCity administrator will review it.');
     } catch (requestError) {
       setError(requestError.message);
     }
