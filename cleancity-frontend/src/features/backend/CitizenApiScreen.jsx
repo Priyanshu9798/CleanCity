@@ -66,18 +66,18 @@ export default function CitizenApiScreen({ page, recordId, go }) {
       setLoading(true);
       setError('');
       try {
-        const addressRows = await addressApi.list();
+        const needsList = ['Dashboard', 'My Requests', 'Schedule'].includes(page);
+        const needsDetail = page === 'Tracking' && Boolean(recordId);
+        // Start independent requests together, avoiding an extra network round trip.
+        const [addressRows, pageResponse, detailResponse] = await Promise.all([
+          addressApi.list(),
+          needsList ? pickupApi.list({ page: 0, size: 100 }) : Promise.resolve(null),
+          needsDetail ? pickupApi.detail(recordId) : Promise.resolve(null)
+        ]);
         if (!active) return;
         setAddresses(addressRows);
-        if (['Dashboard', 'My Requests', 'Schedule'].includes(page)) {
-          const pageResponse = await pickupApi.list({ page: 0, size: 100 });
-          if (!active) return;
-          setRequests(pageResponse.items.map(request => normalizePickup(request, addressRows)));
-        } else if (page === 'Tracking' && recordId) {
-          const response = await pickupApi.detail(recordId);
-          if (!active) return;
-          setRecord(normalizePickup(response, addressRows));
-        }
+        if (pageResponse) setRequests(pageResponse.items.map(request => normalizePickup(request, addressRows)));
+        if (detailResponse) setRecord(normalizePickup(detailResponse, addressRows));
       } catch (requestError) {
         if (active) setError(requestError.message);
       } finally {
