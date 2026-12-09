@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, useEffect, useState } from 'react';
+const MapView = lazy(() => import('../../components/map/MapView'));
 import { complaintApi } from '../../api/complaintApi';
 
 export default function CitizenComplaintScreen({ page, recordId, go }) {
@@ -7,6 +8,7 @@ export default function CitizenComplaintScreen({ page, recordId, go }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState(null);
 
   async function refresh() {
     setError('');
@@ -36,8 +38,8 @@ export default function CitizenComplaintScreen({ page, recordId, go }) {
             location: form.location,
             description: form.description,
             severity: form.severity,
-            latitude: form.latitude ? Number(form.latitude) : null,
-            longitude: form.longitude ? Number(form.longitude) : null
+            latitude: selectedLocation?.latitude ?? null,
+            longitude: selectedLocation?.longitude ?? null
           });
           setMessage(`Complaint ${result.id} submitted.`);
           go('My Complaints');
@@ -54,8 +56,11 @@ export default function CitizenComplaintScreen({ page, recordId, go }) {
         <label>Severity<select name="severity" required>
           {['Low','Medium','High','Critical'].map(value => <option key={value}>{value}</option>)}
         </select></label>
-        <label>Latitude<input name="latitude" type="number" step="0.000001" min="-90" max="90"/></label>
-        <label>Longitude<input name="longitude" type="number" step="0.000001" min="-180" max="180"/></label>
+        <p>Select the complaint location on the map (or use device GPS). This point is sent with the complaint.</p>
+        <MapView mode="picker" onSelect={setSelectedLocation}/>
+        <p role="status">{selectedLocation
+          ? `Selected coordinates: ${selectedLocation.latitude.toFixed(6)}, ${selectedLocation.longitude.toFixed(6)}`
+          : 'No map location selected yet.'}</p>
         <label>Description<textarea name="description" maxLength={2000} required/></label>
         <button disabled={busy}>{busy ? 'Submitting...' : 'Submit complaint'}</button>
       </form>
