@@ -16,7 +16,7 @@ const valid=(lat,lng)=>lat!==null&&lng!==null&&lat!==''&&lng!==''&&Number.isFini
 /** Capture only explicit map clicks in picker mode. */
 function Picker({enabled,onPick}){useMapEvents({click:e=>{if(enabled)onPick([e.latlng.lat,e.latlng.lng])}});return null;}
 function Focus({position}){const map=useMap();useEffect(()=>{if(position)map.setView(position,map.getZoom())},[map,position]);return null;}
-export default function MapView({mode='tracking',records=[],centers=[]}){
+export default function MapView({mode='tracking',records=[],centers=[],onSelect}){
  const [position,setPosition]=useState(null),[focus,setFocus]=useState(null),[playing,setPlaying]=useState(false),[frame,setFrame]=useState(0),[error,setError]=useState(''),[layer,setLayer]=useState('all');
  const [road,setRoad]=useState(null),[routing,setRouting]=useState('loading'),[retry,setRetry]=useState(0),[speed,setSpeed]=useState(1);
  const route=road?.points||demoStops;
@@ -25,7 +25,8 @@ export default function MapView({mode='tracking',records=[],centers=[]}){
  // Timer is cleaned up on navigation; it represents a demo, not actual GPS.
  useEffect(()=>{if(!playing)return;const timer=setInterval(()=>setFrame(f=>Math.min(1000,f+speed*4)),100);return()=>clearInterval(timer)},[playing,speed]);
  useEffect(()=>{if(frame>=1000)setPlaying(false)},[frame]);
- function locate(){if(!navigator.geolocation){setError('Geolocation unavailable. Select a point manually.');return;}navigator.geolocation.getCurrentPosition(p=>{const point=[p.coords.latitude,p.coords.longitude];setPosition(point);setFocus(point);setError('')},()=>setError('Location permission denied or unavailable. Select a point manually.'),{timeout:10000});}
+ function choosePoint(point){setPosition(point);onSelect?.({latitude:point[0],longitude:point[1]});}
+ function locate(){if(!navigator.geolocation){setError('Geolocation unavailable. Select a point manually.');return;}navigator.geolocation.getCurrentPosition(p=>{const point=[p.coords.latitude,p.coords.longitude];choosePoint(point);setFocus(point);setError('')},()=>setError('Location permission denied or unavailable. Select a point manually.'),{timeout:10000});}
  const picker=mode==='picker', tracking=['tracking','fleet','route'].includes(mode);
  const issues=records.filter(r=>valid(r.lat,r.lng));
  return <section className="cc-map-module" aria-label="Interactive OpenStreetMap">
@@ -34,8 +35,8 @@ export default function MapView({mode='tracking',records=[],centers=[]}){
  {tracking&&<div className="cc-routing-status" role="status">{routing==='loading'?'Finding road route…':routing==='ready'?`Road route · ${(road.distance/1000).toFixed(2)} km · ${Math.ceil(road.duration/60)} min estimated driving time`:'Road routing unavailable — illustrative fallback only.'} {routing==='failed'&&<button type="button" onClick={()=>setRetry(n=>n+1)}>Retry route</button>}</div>}
  <MapContainer center={center} zoom={15} scrollWheelZoom={false} style={{height:440,width:'100%',borderRadius:12,zIndex:0}}>
  <TileLayer url={import.meta.env.VITE_MAP_TILE_URL||'https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'} attribution={import.meta.env.VITE_MAP_ATTRIBUTION||'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}/>
- <Focus position={focus}/><Picker enabled={picker} onPick={setPosition}/>
- {picker&&position&&<Marker position={position} icon={pin('#059669','+')} draggable eventHandlers={{dragend:e=>{const p=e.target.getLatLng();setPosition([p.lat,p.lng])}}}><Popup>Selected location</Popup></Marker>}
+ <Focus position={focus}/><Picker enabled={picker} onPick={choosePoint}/>
+ {picker&&position&&<Marker position={position} icon={pin('#059669','+')} draggable eventHandlers={{dragend:e=>{const p=e.target.getLatLng();choosePoint([p.lat,p.lng])}}}><Popup>Selected location</Popup></Marker>}
  {tracking&&['all','vehicles'].includes(layer)&&<><Polyline positions={route} pathOptions={{color:'#ffffff',weight:10,opacity:1}}/><Polyline positions={route} pathOptions={{color:'#14532d',weight:6,opacity:1,dashArray:road?undefined:'8 8'}}/><Marker position={positionAt(route,frame/1000)} icon={pin('#14532d','🚛')}><Popup>CC-024 · simulated vehicle</Popup></Marker>{[route[0],route.at(-1)].map((p,i)=><CircleMarker key={i} center={p} radius={5} pathOptions={{color:'#14532d',fillColor:'#ffffff',fillOpacity:1,weight:3}}><Popup>{i===0?'Demo origin':'Demo destination'}</Popup></CircleMarker>)}</>}
  {['fleet','complaints'].includes(mode)&&['all','complaints'].includes(layer)&&issues.map(r=><CircleMarker key={r.id} center={[+r.lat,+r.lng]} radius={8} pathOptions={{color:'#be123c'}}><Popup>{r.id} · {r.category}</Popup></CircleMarker>)}
  {['fleet','centers'].includes(mode)&&['all','centers'].includes(layer)&&centers.filter(c=>valid(c.lat,c.lng)).map(c=><Marker key={c.id} position={[+c.lat,+c.lng]} icon={pin('#0284c7','♻')}><Popup>{c.name} · demo facility</Popup></Marker>)}

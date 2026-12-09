@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, useEffect, useMemo, useRef, useState } from 'react';
+const MapView = lazy(() => import('../../components/map/MapView'));
 import { addressApi } from '../../api/accountApi';
 import { pickupApi } from '../../api/pickupApi';
 import { Calendar } from '../enhancements/Tools';
@@ -304,6 +305,7 @@ export default function CitizenApiScreen({ page, recordId, go }) {
       <h1>Pickup details</h1>
       <button className="secondary" onClick={() => go('My Requests')}>Back to requests</button>
       <RecordDetails record={record}/>
+      {record && <MapView mode="tracking"/>}
       {record && ['PENDING', 'APPROVED'].includes(record.status) && <>
         <button className="secondary" disabled={busy} onClick={cancelPickup}>Cancel request</button>
         <form onSubmit={reschedulePickup}>
